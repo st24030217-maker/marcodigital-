@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestros Momentos | Marco Digital</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500;600&family=Sacramento&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Startup Screen (Required for Audio Context Activation) -->
+    <div id="start-screen" class="overlay-screen">
+        <div class="glass-card start-card">
+            <h1 class="cinzel-title">Nuestros Momentos</h1>
+            <div class="heart-pulse-icon">❤️</div>
+            <p class="start-subtitle">Un viaje a través de nuestros recuerdos favoritos</p>
+            <button id="start-btn" class="btn-premium">Abrir Marco Digital</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div id="app-container" class="hidden">
+        
+        <!-- Ambient Blur Background -->
+        <div id="ambient-bg-container">
+            <div id="ambient-bg-1" class="ambient-slide active"></div>
+            <div id="ambient-bg-2" class="ambient-slide"></div>
+        </div>
+
+        <!-- Interactive Sparkle Particles -->
+        <canvas id="particles-canvas"></canvas>
+
+        <!-- Audio Element for local/custom tracks -->
+        <audio id="bg-audio" loop></audio>
+
+        <!-- Digital Photo Frame Outer -->
+        <div id="frame-wrapper" class="frame-glass">
+            <!-- Inner Canvas for Photos -->
+            <div id="photo-frame">
+                <div id="slide-1" class="photo-slide active"></div>
+                <div id="slide-2" class="photo-slide"></div>
+                
+                <!-- Overlay Caption / Date -->
+                <div id="caption-overlay" class="caption-hidden">
+                    <p id="caption-text"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secret Letter Button (Floating Envelope) -->
+        <button id="secret-envelope-btn" aria-label="Carta Secreta" title="Hay una carta para ti...">
+            <div class="envelope-icon">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+            </div>
+            <span class="pulse-ring"></span>
+        </button>
+
+        <!-- Secret Letter Modal / Envelope Presentation -->
+        <div id="letter-modal" class="modal-overlay letter-hidden">
+            <div class="modal-close-area" id="letter-close-bg"></div>
+            <div class="envelope-container">
+                <div class="envelope-back"></div>
+                <div class="letter-paper" id="letter-paper">
+                    <button class="close-letter-btn" id="close-letter-btn">&times;</button>
+                    <div class="paper-content">
+                        <h2 class="sacramento-title">Para Mi Persona Favorita</h2>
+                        <div class="paper-text" id="letter-text-content">
+                            <!-- Typed letter content goes here -->
+                        </div>
+                        <div class="signature">Con todo mi amor ❤️</div>
+                    </div>
+                </div>
+                <div class="envelope-front"></div>
+                <div class="envelope-top"></div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal-overlay settings-hidden">
+            <div class="modal-close-area" id="settings-close-bg"></div>
+            <div class="glass-card settings-card">
+                <div class="settings-header">
+                    <h3 class="settings-title">Configuración</h3>
+                    <button class="close-btn" id="close-settings-btn">&times;</button>
+                </div>
+                <div class="settings-body">
+                    <!-- Frame Style Selection -->
+                    <div class="setting-group">
+                        <label for="frame-style-select">Estilo del Marco:</label>
+                        <select id="frame-style-select">
+                            <option value="frame-glass">Vidrio Moderno (Transparente)</option>
+                            <option value="frame-gallery-white">Galería Blanco (Minimalista)</option>
+                            <option value="frame-wood">Madera Rústica</option>
+                            <option value="frame-gold">Borde de Oro Vintage</option>
+                            <option value="frame-none">Sin Bordes (Ambiental)</option>
+                        </select>
+                    </div>
+
+                    <!-- Slide Speed -->
+                    <div class="setting-group">
+                        <div class="setting-label-row">
+                            <label for="speed-slider">Tiempo de Transición:</label>
+                            <span id="speed-value">6s</span>
+                        </div>
+                        <input type="range" id="speed-slider" min="3" max="15" value="6" step="1">
+                    </div>
+
+                    <!-- Music volume -->
+                    <div class="setting-group">
+                        <div class="setting-label-row">
+                            <label for="volume-slider">Volumen de Música:</label>
+                            <span id="volume-value">50%</span>
+                        </div>
+                        <input type="range" id="volume-slider" min="0" max="100" value="50">
+                    </div>
+
+                    <!-- Particle Toggle -->
+                    <div class="setting-group checkbox-group">
+                        <label for="particles-toggle">Habilitar Brillo/Chispas:</label>
+                        <input type="checkbox" id="particles-toggle" checked>
+                    </div>
+
+                    <!-- Customize Letter -->
+                    <div class="setting-group">
+                        <label for="letter-edit-area">Editar Carta Secreta:</label>
+                        <textarea id="letter-edit-area" rows="6" placeholder="Escribe tu carta romántica aquí..."></textarea>
+                    </div>
+                    
+                    <button id="save-settings-btn" class="btn-premium">Guardar Cambios</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auto-hiding Control Panel -->
+        <div id="control-panel" class="controls-visible">
+            <div class="controls-left">
+                <button id="prev-btn" class="control-btn" title="Anterior">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="19,20 9,12 19,4"></polygon>
+                        <line x1="5" y1="19" x2="5" y2="5"></line>
+                    </svg>
+                </button>
+                <button id="play-btn" class="control-btn" title="Pausar / Reproducir">
+                    <svg id="play-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden">
+                        <polygon points="5,3 19,12 5,21"></polygon>
+                    </svg>
+                    <svg id="pause-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                </button>
+                <button id="next-btn" class="control-btn" title="Siguiente">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5,4 15,12 5,20"></polygon>
+                        <line x1="19" y1="5" x2="19" y2="19"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="controls-center">
+                <span class="cinzel-title small-title">Nuestra Historia</span>
+            </div>
+
+            <div class="controls-right">
+                <!-- Music Toggle Button -->
+                <button id="music-btn" class="control-btn" title="Música de Fondo">
+                    <svg id="music-on-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden">
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                    </svg>
+                    <svg id="music-off-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                </button>
+
+                <!-- Settings Toggle Button -->
+                <button id="settings-btn" class="control-btn" title="Configuración">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+
+                <!-- Fullscreen Button -->
+                <button id="fullscreen-btn" class="control-btn" title="Pantalla Completa">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="script.js"></script>
+</body>
+</html>
